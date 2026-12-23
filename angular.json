@@ -58,6 +58,13 @@
           },
           "defaultConfiguration": "production"
         },
+        "package": {
+          "builder": "@angular/build:library",
+          "options": {
+            "outputPath": "dist/npm",
+            "tsConfig": "tsconfig.lib.json"
+          }
+        },
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {

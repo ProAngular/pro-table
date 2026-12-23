@@ -6,7 +6,7 @@ export default defineConfig(createConfig({ prefix: 'pro' }), {
   files: ['src/app/public/**/*.ts'],
   ignores: ['**/*.spec.ts'],
   rules: {
-    // Forbid path aliases in the library, which ng-packagr would leave in the published package.
+    // Forbid path aliases in the library, which the package build would leave in the published package.
     // @see https://typescript-eslint.io/rules/no-restricted-imports
     '@typescript-eslint/no-restricted-imports': [
       'error',

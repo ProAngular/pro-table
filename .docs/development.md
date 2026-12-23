@@ -29,7 +29,7 @@ npm start
 | `npm run format`        | Formats every file with Prettier.                     |
 | `npm run lint`          | Lints TypeScript and templates.                       |
 | `npm run stylelint`     | Lints the styles.                                     |
-| `npm run typecheck`     | Type checks the application, the specs and scripts.   |
+| `npm run typecheck`     | Type checks the demo, library, specs and scripts.     |
 | `npm test`              | Runs every unit test. Coverage has to be 100 percent. |
 | `npm run test:watch`    | Reruns the application's tests while you work.        |
 | `npm run build`         | Builds the demo into `dist/pro-table`.                |
@@ -49,10 +49,20 @@ and `@proangular/stylelint-config`. Change a rule there, not here.
   not stage stay out of the commit.
 - Before a push, all unit tests run.
 
+## The package
+
+`npm run build:package` runs the `package` target in `angular.json`, which uses
+Angular's library builder. The builder finds the library through `exports` in
+`package.json`. That path points to the source here, and the builder replaces it
+with the built files in `dist/npm/package.json`.
+
+The builder publishes every key of `package.json` that it does not know, so the
+settings of a tool belong in a file of their own, such as `.lintstagedrc.json`.
+
 ## Imports in the library
 
 Files in `src/app/public` import each other with `./` paths only, and a folder
-imports only from the folders below it. The packager treats any other path, such
+imports only from the folders below it. The builder treats any other path, such
 as `src/app/public/utilities`, as a package that the consumer has to install, so
 the published library would not load. ESLint reports it. The specs are not
 published, so they may import from `src/app/testing`.
