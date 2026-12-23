@@ -1,8 +1,7 @@
 import { DateTime } from 'luxon';
 
-export function getTypeOf(
-  value: unknown,
-): 'date' | 'datetime' | 'time' | string {
+/** Works like `typeof`, but tells `date` and `datetime` from other objects. */
+export function getTypeOf(value: unknown): string {
   if (value instanceof Date) {
     return 'date';
   }

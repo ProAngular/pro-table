@@ -46,9 +46,6 @@
 
 <!--
 <p align="center">
-  <a href="https://github.com/ProAngular/pro-table/actions/workflows/on-merge-main-deploy-gpr.yml" target="_blank">
-    <img src="https://github.com/ProAngular/pro-table/actions/workflows/on-merge-main-deploy-gpr.yml/badge.svg" >
-  </a>
   <a href="https://github.com/ProAngular/pro-table/actions/workflows/on-merge-main-deploy-npmjs.yml" target="_blank">
     <img src="https://github.com/ProAngular/pro-table/actions/workflows/on-merge-main-deploy-npmjs.yml/badge.svg" >
   </a>
@@ -137,11 +134,10 @@ data.
   values. These affordances reduce the “glue code” you normally write around
   `MatTable`.
 
-- **Built for Angular 20-21+ patterns**  
-  Uses **OnPush** change detection, `@if/@for/@let` in templates, and small
-  reactive streams (`BehaviorSubject/ReplaySubject` + `shareReplay`) to keep
-  updates efficient. The example shows **signals** + `effect()` integrating
-  cleanly with the component’s inputs.
+- **Built for current Angular patterns**  
+  Uses signal inputs, computed signals and `@if/@for/@let` in templates, and
+  works without zone.js. The example shows how **signals** integrate cleanly
+  with the component’s inputs.
 
 ### Features
 
@@ -234,7 +230,7 @@ Import the table component to use in your Angular application where used:
 
 ### 🔽 Expandable Rows <a name="expandable-rows"></a>
 
-```html
+```angular
 <pro-table [columns]="columns()" [data]="rowsWithDetailTemplate()" />
 
 <ng-template #detailTemplate let-data="data">
@@ -317,15 +313,15 @@ interface TableSortChangeEvent<T> {
   key: NestedKeysOfString<T> | string | null;
 }
 
-type TableTemplateReferenceObject<
+interface TableTemplateReferenceObject<
   C = unknown, // Context type
   T = unknown, // Template type
-> = {
+> {
   /** The context object passed to the template */
   context: C;
   /** The template reference to render */
   templateRef: import('@angular/core').TemplateRef<T>;
-};
+}
 
 interface TableTemplateReferenceExpandableObject<
   C = unknown, // Context type
@@ -361,8 +357,8 @@ they're functions now, so call them. `maxSelectableRows` turns a null or
 non-numeric value into `null`, and `initialSort` now applies when `data` shows
 up after the first render. The selection checkboxes have an `aria-label` now.
 The peer ranges are `>=22 <23` for Angular and Material, and the package doesn't
-need `zone.js` anymore. Tests run on Vitest instead of Karma, and Node 24 is
-required to build the library.
+need `zone.js` anymore. Tests run on Vitest instead of Karma, and Node 24.24.0
+or a later Node 24 release is required to build the library.
 
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
@@ -377,25 +373,25 @@ Please submit all issues, and feature requests here:
 
 Contribution:
 
-1. Clone the repo and create a new branch:
+1. Clone the repo, create a new branch and install the packages:
 
-- `git clone https://github.com/ProAngular/pro-table.git`
-- `git checkout -b username/feature-or-bug-description`
+   ```sh
+   git clone https://github.com/ProAngular/pro-table.git
+   cd pro-table
+   git checkout -b feature-or-bug-description
+   npm ci
+   ```
 
-2. Bump up the version of package in `package.json` and `package-lock.json`,
-   commit all changes, push.
+2. Make the change. [Development](.docs/development.md) has the required
+   versions, the commands and the rules for library code.
+3. Commit and push. The Git hooks format and lint the staged files before a
+   commit, and run the unit tests before a push.
+4. [Create a new pull request](https://github.com/ProAngular/pro-table/compare)
+   with a good description, and link any related issues.
+5. Wait for the Verify workflow to pass and for a review.
 
-- `git add -A`
-- `git commit -m "My commit message"`
-- `git push origin username/feature-or-bug-description`
-
-3. Submit code in published PR for review and approval. Add a good description
-   and link any possible user stories or bugs.
-
-- [Create a new pull request](https://github.com/ProAngular/pro-table/compare).
-
-4. Allow CI actions to completely run and verify files.
-5. Add/ping reviewers and await approval.
+A maintainer bumps the version. [Releasing](.docs/releasing.md) explains how a
+merge becomes a release.
 
 Thank you for any and all contributions!
 

@@ -1,0 +1,11 @@
+// The only file of the demo with raw colors. Everything else uses the tokens in
+// `html.scss`.
+
+$black: #000;
+$black-soft: rgb(49 49 49);
+$black-translucent: rgb(0 0 0 / 12%);
+$black-translucent-strong: rgb(0 0 0 / 25%);
+$blue: #1775d1;
+$gray: #808080;
+$gray-light: #d3d3d3;
+$white: #fff;

@@ -2,6 +2,7 @@ import { Clipboard } from '@angular/cdk/clipboard';
 
 import { isNonEmptyString } from './type-checks';
 
+/** Returns whether the browser accepted the text. Throws when it is blank. */
 export function copyToClipboard(
   content: string,
   clipboard: Clipboard,
@@ -10,6 +11,5 @@ export function copyToClipboard(
     throw new Error('Failed to copy empty string to the clipboard!');
   }
 
-  const success: boolean = clipboard.copy(content);
-  return success;
+  return clipboard.copy(content);
 }

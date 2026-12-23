@@ -63,20 +63,20 @@
   </div>
 
   <pro-table
-    (rowClick)="onRowClick($event)"
-    (rowSelectChange)="onRowSelect($event)"
-    (sortChange)="onSortChange($event)"
-    [columns]="enableExpandableRows() ? columnsExpandable() : columns()"
-    [data]="enableExpandableRows() ? dataExpandable() : data()"
+    placeholderEmptyData="N/A"
+    placeholderEmptyList="No items to display."
+    placeholderLoading="Loading..."
+    [columns]="columns()"
+    [data]="data()"
     [highlightOddRows]="highlightOddRows()"
     [initialSort]="{ key: 'id', direction: 'asc' }"
     [maxSelectableRows]="enableMaxSelect() ? 3 : null"
     [rowClickEnabled]="rowClickEnabled()"
     [selectable]="selectable()"
     [stickyHeader]="stickyHeader()"
-    placeholderEmptyData="N/A"
-    placeholderEmptyList="No items to display."
-    placeholderLoading="Loading..."
+    (rowClick)="onRowClick($event)"
+    (rowSelectChange)="selectedRows.set($event)"
+    (sortChange)="sort.set($event)"
   />
 </section>
 
@@ -84,9 +84,10 @@
   <section>
     <h4>Selected Rows</h4>
     <textarea
-      rows="15"
+      aria-label="Selected rows"
       class="form-value-display"
-      [innerHTML]="pretifyJson(selectedRows())"
+      rows="15"
+      [innerHTML]="pretifyJson(selectedRowsWithoutTemplate())"
     ></textarea>
   </section>
 }

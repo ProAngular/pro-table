@@ -1,23 +1,25 @@
 import {
   TableColumn,
   TableTemplateReferenceExpandableObject,
-} from '../public/types';
+} from 'src/app/public/public';
 
+/** A row of the example. */
 export interface CustomData {
   age: number;
   email: string;
   homePlanet: string;
   id: number;
-  lightsaberColor: 'Red' | 'Blue' | 'Green' | 'Purple' | null;
+  lightsaberColor: 'Blue' | 'Green' | 'Purple' | 'Red' | null;
   name: string;
 }
 
-export type CustomDataExpandable = CustomData &
-  Partial<{
-    template: TableTemplateReferenceExpandableObject<{ data: CustomData }>;
-  }>;
+/** The same row with details that open below it. */
+export interface CustomDataExpandable extends CustomData {
+  template?: TableTemplateReferenceExpandableObject<{ data: CustomData }>;
+}
 
-export const COLUMNS: ReadonlyArray<TableColumn<CustomData>> = [
+/** The columns of every example. */
+export const COLUMNS: ReadonlyArray<TableColumn<CustomDataExpandable>> = [
   { key: 'id', label: 'ID' },
   { key: 'age', label: 'Age' },
   { key: 'name', label: 'Name' },
@@ -26,17 +28,13 @@ export const COLUMNS: ReadonlyArray<TableColumn<CustomData>> = [
   { key: 'email', label: 'Email' },
 ];
 
-export const COLUMNS_EXPANDABLE: ReadonlyArray<
-  TableColumn<CustomDataExpandable>
-> = [
-  ...COLUMNS,
-  {
-    key: 'template',
-    label: 'Expandable',
-    isSortable: false,
-  } satisfies TableColumn<CustomDataExpandable>,
-];
+/** The extra column with the button that opens a row. */
+export const EXPANDABLE_COLUMN: TableColumn<CustomDataExpandable> = {
+  key: 'template',
+  label: 'Expandable',
+};
 
+/** The rows in their order without any sorting. */
 export const DATA: readonly CustomData[] = [
   {
     age: 19,

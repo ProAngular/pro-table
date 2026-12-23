@@ -1,27 +1,19 @@
-import { DateTime } from 'luxon';
-
 import { Pipe, PipeTransform } from '@angular/core';
 
-import { DateTimeFormat } from '../types';
-import { isNonEmptyValue } from '../utilities';
+import { DateTime } from 'luxon';
 
+import { DateTimeFormat } from './date-time-format';
+
+/** Formats Luxon values, which Angular's own `date` pipe does not accept. */
 @Pipe({ name: 'dateTime' })
 export class DateTimePipe implements PipeTransform {
   private readonly defaultFormat: DateTimeFormat = 'MM/dd/yyyy';
 
-  /**
-   * Transforms a DateTime object into a formatted string for display.
-   *
-   * @param value The value to transform.
-   * @returns The transformed value as a string.
-   */
+  /** Returns an empty string for anything that is not a `DateTime`. */
   public transform(
-    value: DateTime | null | undefined | unknown,
+    value: unknown,
     format: DateTimeFormat = this.defaultFormat,
   ): string {
-    if (!isNonEmptyValue(value) || !(value instanceof DateTime)) {
-      return '';
-    }
-    return value.toFormat(format);
+    return value instanceof DateTime ? value.toFormat(format) : '';
   }
 }

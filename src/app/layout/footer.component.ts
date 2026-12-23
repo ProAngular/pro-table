@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
 
+import { DateTime } from 'luxon';
+
+/** Names the owner, and says that Angular is a project of somebody else. */
 @Component({
   selector: 'pro-footer',
-  styleUrl: './footer.component.scss',
   templateUrl: './footer.component.html',
+  styleUrl: './footer.component.scss',
 })
 export class FooterComponent {
-  public readonly currentYear = new Date().getFullYear();
+  protected readonly currentYear: number = DateTime.now().year;
 }

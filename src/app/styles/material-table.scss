@@ -5,11 +5,10 @@
 :root {
   @include mat.table-overrides(
     (
-      // background-color: color-mix(in srgb, #1775d1 12%, white 88%),
-      background-color: white,
-      header-headline-color: black,
-      row-item-label-text-color: rgb(49, 49, 49),
-      row-item-outline-color: rgba(0, 0, 0, 0.12),
+      background-color: var(--color-background),
+      header-headline-color: var(--color-text),
+      row-item-label-text-color: var(--color-text-soft),
+      row-item-outline-color: var(--color-outline),
     )
   );
 }
@@ -18,7 +17,7 @@
 pro-table {
   .mat-mdc-table thead {
     th:not(.mat-mdc-table-sticky) {
-      border-bottom: 1px dashed rgba(0, 0, 0, 0.25);
+      border-block-end: 1px dashed var(--color-outline-strong);
     }
 
     .mat-sort-header-content {

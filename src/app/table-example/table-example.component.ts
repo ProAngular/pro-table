@@ -1,95 +1,115 @@
 import {
   Component,
+  Signal,
   TemplateRef,
-  effect,
+  WritableSignal,
+  computed,
   inject,
   signal,
-  untracked,
   viewChild,
 } from '@angular/core';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-import { TableComponent } from '../public/table/table.component';
-import { TableColumn, TableSortChangeEvent } from '../public/types';
-import { jsonSafeReplacer, quickSort } from '../public/utilities';
+import {
+  TableColumn,
+  TableComponent,
+  TableSortChangeEvent,
+} from 'src/app/public/public';
+import { jsonSafeReplacer, quickSort } from 'src/app/public/utilities';
+
 import {
   COLUMNS,
-  COLUMNS_EXPANDABLE,
   CustomData,
   CustomDataExpandable,
   DATA,
+  EXPANDABLE_COLUMN,
 } from './table-example-data';
 
+/** Shows a table with a checkbox for each of its options. */
 @Component({
   selector: 'pro-table-example',
-  templateUrl: './table-example.component.html',
   imports: [MatCheckboxModule, TableComponent],
+  templateUrl: './table-example.component.html',
   styleUrl: './table-example.component.scss',
 })
 export class TableExampleComponent {
-  public constructor() {
-    effect(() => {
-      const copyEmail = this.copyEmail();
-      const enableExpandableRows = this.enableExpandableRows();
-      const sortableHeaders = this.sortableHeaders();
+  private readonly matSnackBar: MatSnackBar = inject(MatSnackBar);
 
-      if (enableExpandableRows) {
-        const columnsExpandable: Array<TableColumn<CustomDataExpandable>> =
-          COLUMNS_EXPANDABLE.map((column) => ({
-            ...column,
-            copyable: column.key === 'email' ? copyEmail : column.copyable,
-            isSortable: column.key === 'template' ? false : sortableHeaders,
-          }));
-        this.columnsExpandable.set(columnsExpandable);
-      } else {
-        const columns: Array<TableColumn<CustomData>> = COLUMNS.map(
-          (column) => ({
-            ...column,
-            copyable: column.key === 'email' ? copyEmail : column.copyable,
-            isSortable: sortableHeaders,
-          }),
-        );
-        this.columns.set(columns);
-      }
-    });
+  public readonly expendableRow: Signal<TemplateRef<unknown>> =
+    viewChild.required<TemplateRef<unknown>>('expendableRow');
 
-    // Build the expandable rows once the row template has been resolved.
-    effect(() => {
-      const templateRef = this.expendableRow();
-      if (!templateRef) {
-        return;
-      }
-      untracked(() =>
-        this.dataExpandable.set(
-          this.data().map((item) => this.mapTemplateToData(item, templateRef)),
-        ),
+  protected readonly copyEmail: WritableSignal<boolean> =
+    signal<boolean>(false);
+  protected readonly enableExpandableRows: WritableSignal<boolean> =
+    signal<boolean>(false);
+  protected readonly sortableHeaders: WritableSignal<boolean> =
+    signal<boolean>(false);
+  protected readonly columns: Signal<Array<TableColumn<CustomDataExpandable>>> =
+    computed((): Array<TableColumn<CustomDataExpandable>> => {
+      const columns: Array<TableColumn<CustomDataExpandable>> = COLUMNS.map(
+        (
+          column: TableColumn<CustomDataExpandable>,
+        ): TableColumn<CustomDataExpandable> => ({
+          ...column,
+          copyable: column.key === 'email' && this.copyEmail(),
+          isSortable: this.sortableHeaders(),
+        }),
       );
+
+      return this.enableExpandableRows()
+        ? [...columns, EXPANDABLE_COLUMN]
+        : columns;
     });
-  }
+  /** Built once, because the table finds the open row by its template object. */
+  protected readonly dataExpandable: Signal<readonly CustomDataExpandable[]> =
+    computed((): readonly CustomDataExpandable[] => {
+      const templateRef: TemplateRef<unknown> = this.expendableRow();
 
-  private readonly matSnackBar = inject(MatSnackBar);
+      return DATA.map((item: CustomData): CustomDataExpandable => ({
+        ...item,
+        template: { context: { data: item }, isExpanded: false, templateRef },
+      }));
+    });
+  protected readonly sort: WritableSignal<
+    TableSortChangeEvent<CustomDataExpandable>
+  > = signal<TableSortChangeEvent<CustomDataExpandable>>({
+    direction: null,
+    key: null,
+  });
+  /** The table only asks for another order, so the page sorts the rows. */
+  protected readonly data: Signal<readonly CustomDataExpandable[]> = computed(
+    (): readonly CustomDataExpandable[] => {
+      const rows: readonly CustomDataExpandable[] = this.enableExpandableRows()
+        ? this.dataExpandable()
+        : DATA;
+      const { direction, key }: TableSortChangeEvent<CustomDataExpandable> =
+        this.sort();
 
-  protected readonly enableExpandableRows = signal(false);
-
-  protected readonly copyEmail = signal(false);
-  protected readonly enableMaxSelect = signal(false);
-  protected readonly highlightOddRows = signal(false);
-  protected readonly rowClickEnabled = signal(false);
-  protected readonly selectable = signal(false);
-  protected readonly selectedRows = signal<readonly CustomDataExpandable[]>([]);
-  protected readonly sortableHeaders = signal(false);
-  protected readonly stickyHeader = signal(false);
-
-  protected readonly columns = signal(COLUMNS);
-  protected readonly data = signal(DATA);
-
-  public readonly expendableRow =
-    viewChild<TemplateRef<unknown>>('expendableRow');
-  protected readonly columnsExpandable = signal(COLUMNS_EXPANDABLE);
-  protected readonly dataExpandable = signal<readonly CustomDataExpandable[]>(
-    [],
+      return key === null ? rows : quickSort(rows, key, direction);
+    },
   );
+  protected readonly enableMaxSelect: WritableSignal<boolean> =
+    signal<boolean>(false);
+  protected readonly highlightOddRows: WritableSignal<boolean> =
+    signal<boolean>(false);
+  protected readonly rowClickEnabled: WritableSignal<boolean> =
+    signal<boolean>(false);
+
+  protected readonly selectable: WritableSignal<boolean> =
+    signal<boolean>(false);
+  protected readonly selectedRows: WritableSignal<
+    readonly CustomDataExpandable[]
+  > = signal<readonly CustomDataExpandable[]>([]);
+  protected readonly selectedRowsWithoutTemplate: Signal<CustomData[]> =
+    computed((): CustomData[] =>
+      this.selectedRows().map(
+        ({ template: _template, ...row }: CustomDataExpandable): CustomData =>
+          row,
+      ),
+    );
+  protected readonly stickyHeader: WritableSignal<boolean> =
+    signal<boolean>(false);
 
   protected onRowClick(row: CustomDataExpandable): void {
     this.matSnackBar.open(`Row clicked with ID: ${row.id}`, 'Close', {
@@ -97,66 +117,7 @@ export class TableExampleComponent {
     });
   }
 
-  protected onRowSelect(rows: readonly CustomDataExpandable[]): void {
-    this.selectedRows.set(
-      rows.map(({ template, ...rest }) => rest as typeof rest),
-    );
-  }
-
-  protected onSortChange(
-    event: TableSortChangeEvent<CustomDataExpandable>,
-  ): void {
-    const { key, direction } = event;
-    const expandable = this.enableExpandableRows();
-    const templateRef = this.expendableRow();
-
-    if (key === null || !direction) {
-      if (expandable && templateRef) {
-        this.dataExpandable.set(
-          this.data().map((i) => this.mapTemplateToData(i, templateRef)),
-        );
-      } else {
-        this.data.set([...DATA]);
-      }
-      return;
-    }
-
-    if (expandable) {
-      const sorted = quickSort(
-        [...this.dataExpandable()],
-        key as keyof CustomDataExpandable,
-        direction,
-      );
-      this.dataExpandable.set([...sorted]);
-    } else {
-      const sorted = quickSort(
-        [...this.data()],
-        key as keyof CustomData,
-        direction,
-      );
-      this.data.set([...sorted]);
-    }
-  }
-
   protected pretifyJson(value: unknown): string {
-    try {
-      return JSON.stringify(value, jsonSafeReplacer, 2);
-    } catch {
-      return String(value);
-    }
-  }
-
-  private mapTemplateToData(
-    item: CustomData,
-    templateRef: TemplateRef<unknown>,
-  ): CustomDataExpandable {
-    return {
-      ...item,
-      template: {
-        context: { data: item },
-        isExpanded: false,
-        templateRef,
-      },
-    };
+    return JSON.stringify(value, jsonSafeReplacer, 2);
   }
 }
