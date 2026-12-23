@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Without it, the cache goes into a new `node_modules` next to this file.
+  cacheDir: '../.cache/scripts',
   root: import.meta.dirname,
   test: {
     coverage: {
