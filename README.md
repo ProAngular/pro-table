@@ -28,10 +28,6 @@
   </p>
 </div>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
 <p align="center">
   <a href="https://www.npmjs.com/@proangular/pro-table" target="_blank">
     <img src="https://badge.fury.io/js/@proangular%2Fpro-table.svg" >
@@ -46,18 +42,11 @@
 
 <!--
 <p align="center">
-  <a href="https://github.com/ProAngular/pro-table/actions/workflows/on-merge-main-deploy-gpr.yml" target="_blank">
-    <img src="https://github.com/ProAngular/pro-table/actions/workflows/on-merge-main-deploy-gpr.yml/badge.svg" >
-  </a>
   <a href="https://github.com/ProAngular/pro-table/actions/workflows/on-merge-main-deploy-npmjs.yml" target="_blank">
     <img src="https://github.com/ProAngular/pro-table/actions/workflows/on-merge-main-deploy-npmjs.yml/badge.svg" >
   </a>
 </p>
 -->
-
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
 
 <p align="center">
   <code>ng add @proangular/pro-table</code>
@@ -74,30 +63,23 @@
   >Click here to preview it live!</a>
 </p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
+## Index
 
-## Index <a name="index"></a>
+- [Description](#description)
+- [Installation](#installation)
+  - [Prerequisites](#prerequisites)
+  - [Install Pro Table Components](#install-pro-table-components)
+- [Usage](#usage)
+  - [Importing](#importing)
+  - [Expandable Rows](#expandable-rows)
+  - [Limiting the Height](#limiting-the-height)
+  - [API](#api)
+- [Compatibility](#compatibility)
+- [Contributions](#contributions)
+- [Licensing](#licensing)
+- [Wrapping Up](#wrapping-up)
 
-- [📄 Description](#description)
-- [📦 Installation](#installation)
-  - [📋 Prerequisites](#prerequisites)
-  - [📥 Install Pro Table Components](#install-pro-table-components)
-- [💻 Usage](#usage)
-  - [📤 Importing](#importing)
-  - [🔽 Expandable Rows](#expandable-rows)
-  - [📚 API](#api)
-- [🔄 Compatibility](#compatibility)
-- [🤝 Contributions](#contributions)
-- [⚖️ Licensing](#licensing)
-- [🏁 Wrapping Up](#wrapping-up)
-
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 📄 Description <a name="description"></a>
+## Description
 
 `@proangular/pro-table` is a **type-safe, Angular abstraction** over Angular
 Material’s table. It’s designed for apps using **standalone components, signals,
@@ -137,11 +119,10 @@ data.
   values. These affordances reduce the “glue code” you normally write around
   `MatTable`.
 
-- **Built for Angular 20-21+ patterns**  
-  Uses **OnPush** change detection, `@if/@for/@let` in templates, and small
-  reactive streams (`BehaviorSubject/ReplaySubject` + `shareReplay`) to keep
-  updates efficient. The example shows **signals** + `effect()` integrating
-  cleanly with the component’s inputs.
+- **Built for current Angular patterns**  
+  Uses signal inputs, computed signals and `@if/@for/@let` in templates, and
+  works without zone.js. The example shows how **signals** integrate cleanly
+  with the component’s inputs.
 
 ### Features
 
@@ -157,16 +138,12 @@ data.
 
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 📦 Installation <a name="installation"></a>
+## Installation
 
 Using Node Package Manager ([NPM][url-node-js]) in a new terminal window run the
 following commands to install the required dependencies.
 
-### 📋 Prerequisites <a name="prerequisites"></a>
+### Prerequisites
 
 **Angular Material**
 
@@ -177,7 +154,7 @@ https://material.angular.io/guide/theming
 ng add @angular/material
 ```
 
-### 📥 Install Pro Table Components <a name="install-pro-table-components"></a>
+### Install Pro Table Components
 
 ```bash
 ng add @proangular/pro-table@latest
@@ -191,13 +168,9 @@ npm install @proangular/pro-table --save
 
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
+## Usage
 
-## 💻 Usage <a name="usage"></a>
-
-### 📤 Importing <a name="importing"></a>
+### Importing
 
 Import the table component to use in your Angular application where used:
 
@@ -228,13 +201,9 @@ Import the table component to use in your Angular application where used:
 
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
+### Expandable Rows
 
-### 🔽 Expandable Rows <a name="expandable-rows"></a>
-
-```html
+```angular
 <pro-table [columns]="columns()" [data]="rowsWithDetailTemplate()" />
 
 <ng-template #detailTemplate let-data="data">
@@ -250,13 +219,25 @@ the template when expanded.
 > ![Info][img-info] See example table code [here][url-example-table-code], or a
 > live [demo][url-demo].
 
+### Limiting the Height
+
+When you limit the height of the table, its rows scroll inside it. Give it a
+name and make it focusable, so that people can also scroll it with the keyboard:
+
+```angular
+<pro-table
+  aria-label="Characters"
+  role="region"
+  style="max-block-size: 500px"
+  tabindex="0"
+  [columns]="columns"
+  [data]="data"
+/>
+```
+
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-### 📚 API <a name="api"></a>
+### API
 
 #### Input Bindings (required):
 
@@ -278,7 +259,11 @@ the template when expanded.
 | `rowClickEnabled`      | `boolean`                 | `false`                | Enable row click event.                                |
 | `selectable`           | `boolean`                 | `false`                | Enable row selection.                                  |
 | `stickyHeader`         | `boolean`                 | `false`                | Enable sticky table header.                            |
-| `trackByFn`            | `function`                | Default `trackBy` (id) | Custom trackBy function for rows.                      |
+| `trackByFn`            | `function`                | Default `trackBy` (id) | Returns the key that a row is selected by.             |
+
+A selection stays when `data` changes, so it can cover several pages of rows,
+and all of them count toward `maxSelectableRows`. When that limit is reached,
+the checkbox in the header clears the whole selection, also on the other pages.
 
 #### Event Handling
 
@@ -317,15 +302,15 @@ interface TableSortChangeEvent<T> {
   key: NestedKeysOfString<T> | string | null;
 }
 
-type TableTemplateReferenceObject<
+interface TableTemplateReferenceObject<
   C = unknown, // Context type
   T = unknown, // Template type
-> = {
+> {
   /** The context object passed to the template */
   context: C;
   /** The template reference to render */
   templateRef: import('@angular/core').TemplateRef<T>;
-};
+}
 
 interface TableTemplateReferenceExpandableObject<
   C = unknown, // Context type
@@ -338,11 +323,7 @@ interface TableTemplateReferenceExpandableObject<
 
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 🔄 Compatibility <a name="compatibility"></a>
+## Compatibility
 
 | Angular version | @proangular/pro-table | Install                          |
 | --------------- | --------------------- | -------------------------------- |
@@ -361,64 +342,38 @@ they're functions now, so call them. `maxSelectableRows` turns a null or
 non-numeric value into `null`, and `initialSort` now applies when `data` shows
 up after the first render. The selection checkboxes have an `aria-label` now.
 The peer ranges are `>=22 <23` for Angular and Material, and the package doesn't
-need `zone.js` anymore. Tests run on Vitest instead of Karma, and Node 24 is
-required to build the library.
+need `zone.js` anymore. Tests run on Vitest instead of Karma, and Node 24.24.0
+or a later Node 24 release is required to build the library.
 
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 🤝 Contributions <a name="contributions"></a>
+## Contributions
 
 Please submit all issues, and feature requests here:
 [https://github.com/ProAngular/pro-table/issues][url-new-issue]
 
-Contribution:
+[Contributing](.github/CONTRIBUTING.md) explains how to make a change and open a
+pull request. These guides have the rest:
 
-1. Clone the repo and create a new branch:
-
-- `git clone https://github.com/ProAngular/pro-table.git`
-- `git checkout -b username/feature-or-bug-description`
-
-2. Bump up the version of package in `package.json` and `package-lock.json`,
-   commit all changes, push.
-
-- `git add -A`
-- `git commit -m "My commit message"`
-- `git push origin username/feature-or-bug-description`
-
-3. Submit code in published PR for review and approval. Add a good description
-   and link any possible user stories or bugs.
-
-- [Create a new pull request](https://github.com/ProAngular/pro-table/compare).
-
-4. Allow CI actions to completely run and verify files.
-5. Add/ping reviewers and await approval.
+- [Development](.docs/development.md): set up the project, its commands and the
+  rules for library code
+- [Testing](.docs/testing.md): what to test, and with which tool
+- [Releasing](.docs/releasing.md): how a merge becomes a release
 
 Thank you for any and all contributions!
 
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
+## Licensing
 
-## ⚖️ Licensing <a name="licensing"></a>
-
-This project is licensed under the **MIT** License. See the
-[LICENSE](LICENSE.md) file for the pertaining license text.
+This project is licensed under the **MIT** License. See the [LICENSE](LICENSE)
+file for the pertaining license text.
 
 `SPDX-License-Identifier: MIT`
 
 <p align="right">[ <a href="#index">Index</a> ]</p>
 
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-<!---------------------------------------------------------------------------->
-
-## 🏁 Wrapping Up <a name="wrapping-up"></a>
+## Wrapping Up
 
 Thank you to the entire Angular team and community for such a great framework to
 build upon. If you have any questions, please let me know by opening an issue
@@ -440,6 +395,6 @@ Cody Tolene
 [img-info]:
   https://raw.githubusercontent.com/ProAngular/pro-table/refs/heads/main/.github/images/ng-icons/info.svg
 [url-demo]: https://www.ProAngular.com/demos/pro-table
-[url-example-table-code]: src/app/table-example/table-example.component.html
+[url-example-table-code]: src/app/components/table-example/table-example.html
 [url-new-issue]: https://github.com/ProAngular/pro-table/issues
 [url-node-js]: https://nodejs.org/

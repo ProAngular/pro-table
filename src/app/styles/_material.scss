@@ -1,0 +1,31 @@
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme(
+    (
+      color: mat.$blue-palette,
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+// The look of the table in an application, set with the tokens of Material.
+// @see https://material.angular.dev/components/table/styling
+:root {
+  @include mat.table-overrides(
+    (
+      background-color: var(--color-background),
+      header-headline-color: var(--color-text),
+      header-headline-weight: 600,
+      row-item-label-text-color: var(--color-text-soft),
+      row-item-outline-color: var(--color-outline),
+    )
+  );
+}
+
+// Material has no token for a line below the header only. The class of the row
+// makes this stronger than the table, which has no lines of its own.
+pro-table thead > .mat-mdc-header-row > th:not(.mat-mdc-table-sticky) {
+  border-block-end: var(--hairline) dashed var(--color-outline-strong);
+}

@@ -1,0 +1,16 @@
+@use 'colors' as colors;
+
+// `light-dark()` follows `color-scheme`, so a token switches with the system and
+// no component needs its own dark mode styles.
+:root {
+  --color-background: light-dark(#{colors.$white}, #{colors.$gray-950});
+  --color-border: light-dark(#{colors.$gray-500}, #{colors.$gray-500});
+  --color-brand: light-dark(#{colors.$blue}, #{colors.$blue});
+  --color-on-brand: light-dark(#{colors.$white}, #{colors.$white});
+  --color-outline: light-dark(#{colors.$gray-100}, #{colors.$gray-800});
+  --color-outline-strong: light-dark(#{colors.$gray-300}, #{colors.$gray-700});
+  --color-text: light-dark(#{colors.$black}, #{colors.$white});
+  --color-text-soft: light-dark(#{colors.$gray-900}, #{colors.$gray-200});
+
+  color-scheme: light dark;
+}

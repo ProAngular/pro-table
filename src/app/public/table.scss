@@ -1,0 +1,125 @@
+@use 'colors' as colors;
+
+$table-bg: var(--mat-table-background-color);
+
+:host {
+  background: $table-bg;
+  display: block;
+  overflow: auto;
+}
+
+:host.clickable tr:not(.expandable-row).mat-mdc-row {
+  cursor: pointer;
+}
+
+table {
+  background: $table-bg;
+  border-collapse: collapse;
+  inline-size: 100%;
+
+  td,
+  th {
+    border: none;
+    padding: 0.5rem;
+    text-align: start;
+  }
+
+  td.copyable:hover {
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  tr.expandable-row {
+    block-size: 0;
+    max-block-size: 0;
+    min-block-size: 0;
+
+    > td {
+      block-size: 0;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  td {
+    background-color: inherit;
+
+    button.expandable-row-button {
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      margin-block: 0;
+      margin-inline: 0.25rem 0;
+      padding: 0;
+    }
+
+    > div.expandable-row-details {
+      background-color: inherit;
+      display: grid;
+      grid-template-rows: 0fr;
+      inline-size: 100%;
+      overflow: hidden;
+      transition: grid-template-rows 100ms ease-in;
+
+      > div {
+        inline-size: 100%;
+        overflow: hidden;
+      }
+    }
+
+    > div.expandable-row-details.open {
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 100ms ease-out;
+    }
+  }
+}
+
+table tr.mat-mdc-row.even {
+  background: $table-bg;
+}
+
+:host.highlight-odd-rows table tr.mat-mdc-row.odd {
+  background: color-mix(in srgb, $table-bg 90%, colors.$shade 10%);
+}
+
+// Fallback for browsers without `light-dark()`, which also cannot mix colors.
+@supports not (color: #{colors.$shade}) {
+  :host.highlight-odd-rows table tr.mat-mdc-row.odd {
+    position: relative;
+  }
+
+  :host.highlight-odd-rows table tr.mat-mdc-row.odd::before {
+    background: colors.$shade-translucent;
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+}
+
+table td {
+  background-color: inherit;
+}
+
+tr.empty > td,
+p.loading {
+  padding: 1rem;
+}
+
+th.mat-sort-header {
+  background: $table-bg;
+}
+
+@keyframes exp-leave-hold {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.exp-leave {
+  animation: exp-leave-hold 100ms linear both;
+}

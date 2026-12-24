@@ -1,0 +1,18 @@
+section {
+  > div {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-block-end: var(--space-4);
+  }
+
+  > pro-table {
+    border: var(--hairline) dashed var(--color-border);
+    max-block-size: 500px;
+  }
+
+  > textarea {
+    inline-size: 100%;
+  }
+}

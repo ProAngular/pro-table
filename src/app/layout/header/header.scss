@@ -1,0 +1,19 @@
+:host {
+  inset-block-start: 0;
+  position: sticky;
+  z-index: 1;
+}
+
+header {
+  align-items: center;
+  background: var(--color-brand);
+  block-size: var(--header-height);
+  color: var(--color-on-brand);
+  display: flex;
+  justify-content: space-between;
+  padding-inline: var(--space-4);
+
+  > a > img {
+    display: block;
+  }
+}

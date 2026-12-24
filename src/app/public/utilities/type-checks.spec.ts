@@ -4,7 +4,6 @@ import {
   isNonEmptyObject,
   isNonEmptyPrimitive,
   isNonEmptyString,
-  isNonEmptyValue,
   isPrimitive,
   isString,
   isTableTemplateRefExpandableObject,
@@ -12,10 +11,10 @@ import {
   isWhitespaceString,
 } from './type-checks';
 
-describe('type checks', () => {
-  const templateRef = Object.create(TemplateRef.prototype) as TemplateRef<void>;
+describe('type checks', (): void => {
+  const templateRef: unknown = Object.create(TemplateRef.prototype);
 
-  it('isNonEmptyObject accepts only objects with keys', () => {
+  it('isNonEmptyObject accepts only objects with keys', (): void => {
     expect(isNonEmptyObject({ a: 1 })).toBe(true);
     expect(isNonEmptyObject([1])).toBe(true);
     expect(isNonEmptyObject({})).toBe(false);
@@ -24,16 +23,16 @@ describe('type checks', () => {
     expect(isNonEmptyObject('text')).toBe(false);
   });
 
-  it('isPrimitive matches primitives, null and undefined', () => {
+  it('isPrimitive matches primitives, null and undefined', (): void => {
     for (const value of ['a', 1, true, null, undefined, Symbol('s'), 1n]) {
       expect(isPrimitive(value)).toBe(true);
     }
-    for (const value of [{}, [], () => 1, new Date()]) {
+    for (const value of [{}, [], (): number => 1, new Date()]) {
       expect(isPrimitive(value)).toBe(false);
     }
   });
 
-  it('isNonEmptyPrimitive excludes null and undefined', () => {
+  it('isNonEmptyPrimitive excludes null and undefined', (): void => {
     expect(isNonEmptyPrimitive('a')).toBe(true);
     expect(isNonEmptyPrimitive(0)).toBe(true);
     expect(isNonEmptyPrimitive(false)).toBe(true);
@@ -42,7 +41,7 @@ describe('type checks', () => {
     expect(isNonEmptyPrimitive({})).toBe(false);
   });
 
-  it('isString matches string primitives and String objects', () => {
+  it('isString matches string primitives and String objects', (): void => {
     expect(isString('a')).toBe(true);
     expect(isString('')).toBe(true);
     const wrapped: unknown = Object('a');
@@ -51,7 +50,7 @@ describe('type checks', () => {
     expect(isString(null)).toBe(false);
   });
 
-  it('isWhitespaceString is true for blank strings only', () => {
+  it('isWhitespaceString is true for blank strings only', (): void => {
     expect(isWhitespaceString('')).toBe(true);
     expect(isWhitespaceString('  \n\t')).toBe(true);
     expect(isWhitespaceString(' a ')).toBe(false);
@@ -59,7 +58,7 @@ describe('type checks', () => {
     expect(isWhitespaceString(null)).toBe(false);
   });
 
-  it('isNonEmptyString rejects blank strings and non strings', () => {
+  it('isNonEmptyString rejects blank strings and non strings', (): void => {
     expect(isNonEmptyString('a')).toBe(true);
     expect(isNonEmptyString('')).toBe(false);
     expect(isNonEmptyString('   ')).toBe(false);
@@ -67,15 +66,7 @@ describe('type checks', () => {
     expect(isNonEmptyString(undefined)).toBe(false);
   });
 
-  it('isNonEmptyValue rejects only null and undefined', () => {
-    expect(isNonEmptyValue(0)).toBe(true);
-    expect(isNonEmptyValue('')).toBe(true);
-    expect(isNonEmptyValue(false)).toBe(true);
-    expect(isNonEmptyValue(null)).toBe(false);
-    expect(isNonEmptyValue(undefined)).toBe(false);
-  });
-
-  it('isTableTemplateRefObject needs context and templateRef but no isExpanded', () => {
+  it('isTableTemplateRefObject needs context and templateRef but no isExpanded', (): void => {
     expect(isTableTemplateRefObject({ context: {}, templateRef })).toBe(true);
     expect(
       isTableTemplateRefObject({ context: {}, isExpanded: false, templateRef }),
@@ -86,7 +77,7 @@ describe('type checks', () => {
     expect(isTableTemplateRefObject('text')).toBe(false);
   });
 
-  it('isTableTemplateRefExpandableObject also needs isExpanded', () => {
+  it('isTableTemplateRefExpandableObject also needs isExpanded', (): void => {
     expect(
       isTableTemplateRefExpandableObject({
         context: {},

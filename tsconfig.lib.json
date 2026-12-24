@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "types": []
+  },
+  "include": ["src/app/public/**/*.ts"],
+  "exclude": ["src/app/public/**/*.spec.ts"]
+}

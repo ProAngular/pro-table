@@ -1,29 +1,26 @@
-import { DateTime } from 'luxon';
-
-import { DefinedPrimitive, NestedKeysOfString } from '../types';
 import { isNonEmptyPrimitive } from './type-checks';
+import { DefinedPrimitive, NestedKeysOfString } from './types';
 
+/**
+ * Follows a dotted key such as `address.city` into a row. Returns `null` when a
+ * part of the way is missing, because optional fields can be left out.
+ */
 export function getNestedObjectData<T>(
   data: T,
   stringKeys: NestedKeysOfString<T>,
-): DefinedPrimitive | object | Date | DateTime | null {
-  const keys = stringKeys.split('.');
+): DefinedPrimitive | null | object {
   let value: unknown = data;
 
-  for (const key of keys) {
+  for (const key of stringKeys.split('.')) {
     if (
-      value instanceof Object &&
-      Object.prototype.hasOwnProperty.call(value, key)
+      !(value instanceof Object) ||
+      !Object.prototype.hasOwnProperty.call(value, key)
     ) {
-      value = value[key as keyof typeof value];
-    } else {
-      return null; // The key isn't on the row, so there is no value to show.
+      return null;
     }
+
+    value = Reflect.get(value, key);
   }
 
-  if (isNonEmptyPrimitive(value) || typeof value === 'object') {
-    return value;
-  }
-
-  return null;
+  return isNonEmptyPrimitive(value) || typeof value === 'object' ? value : null;
 }

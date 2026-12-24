@@ -1,36 +1,31 @@
 import { ElementRef, TemplateRef } from '@angular/core';
 
-export const jsonSafeReplacer = (() => {
-  const seen = new WeakSet<object>();
-  const dropKeys = new Set([
-    'templateRef',
-    'viewContainerRef',
-    '__ngContext__',
-    '_def',
-    'blueprint',
-  ]);
+/** Angular internals, which refer back to themselves. */
+const DROPPED_KEYS: ReadonlySet<string> = new Set<string>([
+  '__ngContext__',
+  '_def',
+  'blueprint',
+  'templateRef',
+  'viewContainerRef',
+]);
 
-  return function (_key: string, value: unknown): unknown {
-    if (dropKeys.has(_key)) {
-      return undefined;
-    }
+/** Lets `JSON.stringify` print rows that hold templates or elements. */
+export function jsonSafeReplacer(key: string, value: unknown): unknown {
+  if (DROPPED_KEYS.has(key)) {
+    return undefined;
+  }
 
-    if (value instanceof TemplateRef) {
-      return '[TemplateRef]';
-    }
+  if (value instanceof TemplateRef) {
+    return '[TemplateRef]';
+  }
 
-    if (typeof ElementRef !== 'undefined' && value instanceof ElementRef) {
-      return '[ElementRef]';
-    }
+  if (value instanceof ElementRef) {
+    return '[ElementRef]';
+  }
 
-    if (typeof value === 'function') {
-      return `[Function ${value.name || 'anonymous'}]`;
-    }
+  if (typeof value === 'function') {
+    return `[Function ${value.name || 'anonymous'}]`;
+  }
 
-    if (value && typeof value === 'object') {
-      seen.add(value);
-    }
-
-    return value;
-  };
-})();
+  return value;
+}
