@@ -1,8 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 
-import { AppComponent } from 'src/app/app.component';
-import { appConfig } from 'src/app/app.config';
+import { App } from './app/app';
+import { appConfig } from './app/app.config';
 
-bootstrapApplication(AppComponent, appConfig).catch((error: unknown): void => {
+bootstrapApplication(App, appConfig).catch((error: unknown): void => {
   console.error(error);
 });

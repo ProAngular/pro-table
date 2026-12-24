@@ -13,11 +13,10 @@ export default defineConfig({
         'src/app/public/public.ts',
         // The entry point only starts the demo application.
         'src/main.ts',
-        // Helpers of the tests, and the tests themselves.
-        'src/app/testing/**',
-        'src/**/*.spec.ts',
         // Settings without logic.
         'src/vitest.config.ts',
+        // The tests themselves.
+        'src/**/*.spec.ts',
       ],
       reporter: ['text-summary', 'html', 'lcovonly'],
       reportsDirectory: 'coverage/app',

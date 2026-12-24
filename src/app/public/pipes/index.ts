@@ -1,1 +1,1 @@
-export { DateTimePipe } from './date-time.pipe';
+export { DateTimePipe } from './date-time';

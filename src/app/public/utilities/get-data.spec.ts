@@ -31,6 +31,16 @@ describe('getData', (): void => {
     expect(getData({ ...PERSON, age: null }, 'age', '--')).toBe('--');
   });
 
+  it('uses the placeholder for dates that are not valid', (): void => {
+    const row: { date: Date; dateTime: DateTime } = {
+      date: new Date('unknown'),
+      dateTime: DateTime.invalid('unknown'),
+    };
+
+    expect(getData(row, 'date', '--')).toBe('--');
+    expect(getData(row, 'dateTime', '--')).toBe('--');
+  });
+
   it('returns dates and DateTime values untouched', (): void => {
     const row: { date: Date; dateTime: DateTime } = {
       date: new Date(2025, 0, 5),

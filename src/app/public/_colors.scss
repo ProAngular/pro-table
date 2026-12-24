@@ -1,5 +1,5 @@
 // The only file of the library with raw colors. The rest comes from the theme of
 // the application.
 
-$shade: #000;
+$shade: light-dark(#000, #fff);
 $shade-translucent: rgb(0 0 0 / 10%);

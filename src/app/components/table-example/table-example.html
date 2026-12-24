@@ -1,0 +1,84 @@
+<section>
+  <h2>Table Example</h2>
+
+  <div aria-label="Options" role="group">
+    <mat-checkbox
+      [checked]="selectable()"
+      (change)="selectable.set($event.checked)"
+      >Selectable Rows</mat-checkbox
+    >
+    @if (selectable()) {
+      <mat-checkbox
+        [checked]="enableMaxSelect()"
+        (change)="enableMaxSelect.set($event.checked)"
+        >Max Select of 3</mat-checkbox
+      >
+    }
+    <mat-checkbox
+      [checked]="rowClickEnabled()"
+      (change)="rowClickEnabled.set($event.checked)"
+      >Row Click Event</mat-checkbox
+    >
+    <mat-checkbox
+      [checked]="stickyHeader()"
+      (change)="stickyHeader.set($event.checked)"
+      >Sticky Header</mat-checkbox
+    >
+    <mat-checkbox
+      [checked]="sortableHeaders()"
+      (change)="sortableHeaders.set($event.checked)"
+      >Sortable Headers</mat-checkbox
+    >
+    <mat-checkbox
+      [checked]="copyEmail()"
+      (change)="copyEmail.set($event.checked)"
+      >Copy Email on Click</mat-checkbox
+    >
+    <mat-checkbox
+      [checked]="highlightOddRows()"
+      (change)="highlightOddRows.set($event.checked)"
+      >Highlight Odd Rows</mat-checkbox
+    >
+    <mat-checkbox
+      [checked]="enableExpandableRows()"
+      (change)="enableExpandableRows.set($event.checked)"
+      >Enable Expandable Rows</mat-checkbox
+    >
+  </div>
+
+  <pro-table
+    aria-label="Characters"
+    placeholderEmptyData="N/A"
+    placeholderEmptyList="No items to display."
+    placeholderLoading="Loading..."
+    role="region"
+    tabindex="0"
+    [columns]="columns()"
+    [data]="data()"
+    [highlightOddRows]="highlightOddRows()"
+    [initialSort]="{ key: 'id', direction: 'asc' }"
+    [maxSelectableRows]="enableMaxSelect() ? 3 : null"
+    [rowClickEnabled]="rowClickEnabled()"
+    [selectable]="selectable()"
+    [stickyHeader]="stickyHeader()"
+    (rowClick)="onRowClick($event)"
+    (rowSelectChange)="selectedRows.set($event)"
+    (sortChange)="sort.set($event)"
+  />
+</section>
+
+@if (selectable()) {
+  <section>
+    <h3>Selected Rows</h3>
+    <textarea
+      aria-label="Selected rows"
+      readonly
+      rows="15"
+      [value]="prettifyJson(selectedRowsWithoutTemplate())"
+    ></textarea>
+  </section>
+}
+
+<ng-template #expandableRow let-data="data">
+  <pre>{{ prettifyJson(data) }}</pre>
+</ng-template>

@@ -1,4 +1,4 @@
-export { TableComponent } from './table.component';
+export { TableComponent } from './table';
 export type {
   TableColumn,
   TableSortChangeEvent,

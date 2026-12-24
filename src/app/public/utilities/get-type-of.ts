@@ -1,14 +1,17 @@
 import { DateTime } from 'luxon';
 
-/** Works like `typeof`, but tells `date` and `datetime` from other objects. */
-export function getTypeOf(value: unknown): string {
+import { ValueTypeEnum } from './enums';
+import { isPrimitive } from './type-checks';
+
+/** Tells dates from other objects, which `typeof` does not. */
+export function getTypeOf(value: unknown): ValueTypeEnum {
   if (value instanceof Date) {
-    return 'date';
+    return ValueTypeEnum.DATE;
   }
 
   if (value instanceof DateTime) {
-    return 'datetime';
+    return ValueTypeEnum.DATE_TIME;
   }
 
-  return typeof value;
+  return isPrimitive(value) ? ValueTypeEnum.PRIMITIVE : ValueTypeEnum.OBJECT;
 }

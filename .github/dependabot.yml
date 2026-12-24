@@ -1,10 +1,14 @@
 version: 2
 
+# A limit of 0 turns off the routine updates, because each of their pull requests
+# runs the checks. Security updates ignore the limit, so they still arrive. The
+# rules for routine updates only matter when a limit is raised again.
 updates:
   - package-ecosystem: npm
-    directory: /
+    directories: ['/', '/cypress']
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     groups:
       minor-and-patch:
         applies-to: version-updates
@@ -15,6 +19,8 @@ updates:
     ignore:
       # Angular majors go through `ng update` and its migrations.
       - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-devkit/*'
         update-types: ['version-update:semver-major']
       # Each Angular version supports its own range of TypeScript.
       - dependency-name: typescript
@@ -28,6 +34,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     groups:
       actions:
         patterns: ['*']

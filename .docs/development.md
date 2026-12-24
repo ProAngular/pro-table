@@ -8,6 +8,7 @@ library is published.
 | `src/app/public`  | The library. `public.ts` lists everything it exports.  |
 | `src/app`         | The demo, which uses the library like a consumer does. |
 | `src/app/testing` | Helpers for the specs of both.                         |
+| `cypress`         | Browser tests, a package of its own.                   |
 | `.scripts`        | The Git hook setup and the checks of the workflows.    |
 
 ## Setup
@@ -17,26 +18,40 @@ later npm 12 release. `npm ci` refuses other versions.
 
 ```sh
 npm install --global npm@12.2.2
+git clone https://github.com/ProAngular/pro-table.git
+cd pro-table
 npm ci
 npm start
 ```
 
+`npm start` serves the demo at <http://localhost:20300> and opens it.
+`npm start -- --no-open` leaves the browser closed. PowerShell drops the `--`,
+so write `'--'` there. The port is in `angular.json`, and the 99 ports after it
+are kept for this project too.
+
 ## Commands
 
-| Command                 | What it does                                          |
-| ----------------------- | ----------------------------------------------------- |
-| `npm start`             | Serves the demo and opens it in the browser.          |
-| `npm run format`        | Formats every file with Prettier.                     |
-| `npm run lint`          | Lints TypeScript and templates.                       |
-| `npm run stylelint`     | Lints the styles.                                     |
-| `npm run typecheck`     | Type checks the demo, library, specs and scripts.     |
-| `npm test`              | Runs every unit test. Coverage has to be 100 percent. |
-| `npm run test:watch`    | Reruns the application's tests while you work.        |
-| `npm run build`         | Builds the demo into `dist/pro-table`.                |
-| `npm run build:package` | Builds the npm package into `dist/npm`.               |
+| Command                   | What it does                                          |
+| ------------------------- | ----------------------------------------------------- |
+| `npm start`               | Serves the demo and opens it in the browser.          |
+| `npm run cypress:install` | Installs Cypress, which the next two commands need.   |
+| `npm run test:component`  | Tests the components in Chrome.                       |
+| `npm run cypress:open`    | Does the same, but opens Cypress to pick the tests.   |
+| `npm run format`          | Formats every file with Prettier.                     |
+| `npm run lint`            | Lints TypeScript and templates.                       |
+| `npm run stylelint`       | Lints the styles.                                     |
+| `npm run typecheck`       | Type checks the demo, library, specs and scripts.     |
+| `npm test`                | Runs every unit test. Coverage has to be 100 percent. |
+| `npm run test:watch`      | Reruns the application's tests while you work.        |
+| `npm run build`           | Builds the demo into `dist/pro-table`.                |
+| `npm run build:package`   | Builds the npm package into `dist/npm`.               |
 
-`lint` and `stylelint` have a `:fix` variant. The Verify workflow runs all of
-these checks on a pull request.
+`lint` and `stylelint` have a `:fix` variant. `lint:cypress` and
+`typecheck:cypress` check the browser tests. The Verify and Cypress workflows
+run all of these checks on a pull request.
+
+The specs are type checked with `ngc` and not with `tsc`, because it also checks
+the templates of the components that only the specs use.
 
 The rules come from `@proangular/eslint-config`, `@proangular/prettier-config`
 and `@proangular/stylelint-config`. Change a rule there, not here.
@@ -67,12 +82,16 @@ as `src/app/public/utilities`, as a package that the consumer has to install, so
 the published library would not load. ESLint reports it. The specs are not
 published, so they may import from `src/app/testing`.
 
-## Names in the library
+## Names
 
-The public classes keep their suffixes (`TableComponent`, `DateTimePipe`) and
-the files are named after them. A shorter name would break every application
-that imports them.
+A file does not repeat what its folder says, and a class has no `Component`
+suffix, such as `layout/footer/footer.ts` with `Footer`.
 
-The same goes for everything else that `public.ts` exports, for the `pro-table`
-selector and for the names of the inputs and outputs. Renaming one is a breaking
-change, so it has to wait for a major version.
+`TableComponent` is the exception. Its name is public, as is everything else
+that `public.ts` exports, the `pro-table` selector and the names of the inputs
+and outputs. Renaming one breaks every application that uses it, so it has to
+wait for a major version.
+
+The table is directly in `src/app/public` and has no folder of its own, because
+it could not import the pipes and utilities from there. See
+[Imports in the library](#imports-in-the-library).

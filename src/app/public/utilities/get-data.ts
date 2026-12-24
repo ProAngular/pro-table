@@ -1,5 +1,15 @@
+import { DateTime } from 'luxon';
+
 import { getNestedObjectData } from './get-nested-object-data';
 import { DefinedPrimitive, NestedKeysOfString } from './types';
+
+/** Finds dates that nobody can read, on which Angular's `date` pipe throws. */
+function isInvalidDate(value: unknown): boolean {
+  return (
+    (value instanceof Date && Number.isNaN(value.getTime())) ||
+    (value instanceof DateTime && !value.isValid)
+  );
+}
 
 /**
  * Returns what a cell shows. Zero and booleans become text, so the template
@@ -23,5 +33,5 @@ export function getData<T>(
     return data ? 'True' : 'False';
   }
 
-  return data ?? placeholderEmptyData;
+  return data === null || isInvalidDate(data) ? placeholderEmptyData : data;
 }

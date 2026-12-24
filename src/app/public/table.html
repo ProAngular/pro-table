@@ -1,0 +1,164 @@
+@if (dataSource(); as source) {
+  <table
+    #sorting="matSort"
+    mat-table
+    matSort
+    multiTemplateDataRows
+    [dataSource]="source"
+    [matSortActive]="sortActive()"
+    [matSortDirection]="sortDirection()"
+    (matSortChange)="onSortChange($event)"
+  >
+    @if (selectable()) {
+      <ng-container matColumnDef="select">
+        <th *matHeaderCellDef mat-header-cell>
+          <!-- A click always flips a checkbox, also when the limit keeps the
+          selection as it is. So each event sets it to the selection again. -->
+          <mat-checkbox
+            #selectAll
+            aria-label="Select all rows"
+            [checked]="isAllSelected()"
+            [indeterminate]="isPartlySelected()"
+            (change)="masterToggle(); selectAll.checked = isAllSelected()"
+            (indeterminateChange)="selectAll.indeterminate = isPartlySelected()"
+          />
+        </th>
+        <td *matCellDef="let row; let rowIndex = dataIndex" mat-cell>
+          <mat-checkbox
+            #selectRow
+            [aria-label]="'Select row ' + (rowIndex + 1)"
+            [checked]="isSelected(row)"
+            [disabled]="isLimitReached() && !isSelected(row)"
+            (change)="toggleSelection(row); selectRow.checked = isSelected(row)"
+            (click)="$event.stopPropagation()"
+          />
+        </td>
+      </ng-container>
+    }
+    @for (column of columns(); track column.key) {
+      <ng-container [matColumnDef]="column.key">
+        <th
+          *matHeaderCellDef
+          mat-header-cell
+          mat-sort-header
+          [disabled]="!column.isSortable"
+        >
+          {{ column.label }}
+        </th>
+        <td
+          *matCellDef="let dataSourceItem"
+          #item
+          mat-cell
+          [class.copyable]="column.copyable"
+          [matTooltip]="column.copyable ? 'Click to copy ' + column.label : ''"
+          [style.min-width]="
+            column.minWidthPx ? column.minWidthPx + 'px' : undefined
+          "
+          (click)="onRowClick(dataSourceItem, $event, column, item)"
+        >
+          @let data =
+            getData(dataSourceItem, column.key, placeholderEmptyData());
+          @let type = getTypeOf(data);
+          @switch (type) {
+            @case (ValueTypeEnum.DATE_TIME) {
+              <span [title]="data | dateTime: 'MM/dd/yyyy, hh:mm a (ZZZZ)'">
+                {{ data | dateTime: 'MM/dd/yyyy, hh:mm a' }}
+              </span>
+            }
+            @case (ValueTypeEnum.DATE) {
+              {{ getDate(data) | date: 'MM/dd/yyyy' }}
+            }
+            @case (ValueTypeEnum.OBJECT) {
+              @if (isTableTemplateRefObject(data)) {
+                @let tableTemplateRefObject = data;
+                <ng-container
+                  *ngTemplateOutlet="
+                    tableTemplateRefObject.templateRef;
+                    context: isNonEmptyObject(tableTemplateRefObject.context)
+                      ? tableTemplateRefObject.context
+                      : null
+                  "
+                ></ng-container>
+              } @else {
+                @if (isTableTemplateRefExpandableObject(data)) {
+                  @let tableTemplateRefExpandableObject = data;
+                  <button
+                    class="expandable-row-button"
+                    type="button"
+                    (click)="
+                      toggleExpandable(tableTemplateRefExpandableObject);
+                      $event.stopPropagation()
+                    "
+                  >
+                    {{
+                      expandableObject() === tableTemplateRefExpandableObject
+                        ? 'Collapse'
+                        : 'Expand'
+                    }}
+                  </button>
+                } @else {
+                  {{ data }}
+                }
+              }
+            }
+            @case (ValueTypeEnum.PRIMITIVE) {
+              {{ data }}
+            }
+            @default never;
+          }
+        </td>
+      </ng-container>
+    }
+    <ng-container matColumnDef="expandableRow">
+      <td
+        *matCellDef="let rowObjectData"
+        mat-cell
+        [attr.colspan]="columnKeys().length || 1"
+      >
+        <div
+          class="expandable-row-details"
+          [class.open]="isRowExpanded(rowObjectData, expandableObject())"
+        >
+          <div>
+            @let expandable = expandableObject();
+            @if (expandable && isRowExpanded(rowObjectData, expandable)) {
+              <div animate.leave="exp-leave">
+                <ng-container
+                  *ngTemplateOutlet="
+                    expandable.templateRef;
+                    context: isNonEmptyObject(expandable.context)
+                      ? expandable.context
+                      : null
+                  "
+                ></ng-container>
+              </div>
+            }
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr
+      *matHeaderRowDef="columnKeys(); sticky: stickyHeader()"
+      mat-header-row
+    ></tr>
+    <tr
+      *matRowDef="let rowObjectData; columns: columnKeys(); let i = dataIndex"
+      mat-row
+      [class]="(i + 1) % 2 === 0 ? 'even' : 'odd'"
+      (click)="onRowClick(rowObjectData, $event)"
+    ></tr>
+    <tr
+      *matRowDef="let rowObjectData; columns: ['expandableRow']"
+      class="expandable-row"
+      mat-row
+    ></tr>
+    <tr *matNoDataRow class="empty">
+      <td [attr.colspan]="columnKeys().length">
+        {{ placeholderEmptyList() }}
+      </td>
+    </tr>
+  </table>
+} @else {
+  <p class="loading">{{ placeholderLoading() }}</p>
+}

@@ -81,14 +81,15 @@ export function createColumns(): Array<TableColumn<TestRow>> {
  * and read every emitted event.
  */
 @Component({
-  selector: 'pro-test-host',
   imports: [TableComponent],
+  selector: 'pro-test-host',
   template: `
     <ng-template #detail let-name="name">Details for {{ name }}</ng-template>
     <ng-template #badge let-label="label"
       ><b>{{ label }}</b></ng-template
     >
     <pro-table
+      #table
       [columns]="columns()"
       [data]="data()"
       [highlightOddRows]="highlightOddRows()"
@@ -140,7 +141,7 @@ export class TableHost {
   public readonly stickyHeader: WritableSignal<boolean> =
     signal<boolean>(false);
   public readonly table: Signal<TableComponent<TestRow>> =
-    viewChild.required<TableComponent<TestRow>>(TableComponent);
+    viewChild.required<TableComponent<TestRow>>('table');
   public readonly trackByFn: WritableSignal<TrackByFunction<TestRow>> = signal<
     TrackByFunction<TestRow>
   >((_index: number, item: TestRow): number => item.id);
